@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS DEALS 2030 | Steam, GOG & Epic Angebote</title>
+
+  <!-- Google Fonts: Space Grotesk (Headlines/Prices) & Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05070B',
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 1.8s infinite linear',
+          },
+          keyframes: {
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #05070b;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Ambient 2030 Mesh Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(139, 92, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 52% 92%, rgba(16, 185, 129, 0.10), transparent 42%),
+        linear-gradient(180deg, #05070b 0%, #070a12 50%, #05070b 100%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 25%, black 20%, transparent 80%);
+    }
+
+    /* Cyber-Glassmorphism Panels */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.62), rgba(9, 13, 22, 0.72));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 20px 40px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    .deal-card {
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .deal-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(34, 211, 238, 0.35);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+        0 24px 48px -20px rgba(6, 182, 212, 0.28);
+    }
+
+    .deal-card:hover .card-img {
+      transform: scale(1.06);
+    }
+
+    .card-img {
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Shimmer Skeleton */
+    .skeleton {
+      background: linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.35) 25%,
+        rgba(51, 65, 85, 0.55) 50%,
+        rgba(30, 41, 59, 0.35) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+
+    /* Store Glow Active States */
+    .store-btn-active-all {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22));
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 22px -6px rgba(34, 211, 238, 0.55);
+      color: #ffffff;
+    }
+    .store-btn-active-1 {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 22px -6px rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+    }
+    .store-btn-active-7 {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(192, 132, 252, 0.65);
+      box-shadow: 0 0 22px -6px rgba(192, 132, 252, 0.6);
+      color: #f3e8ff;
+    }
+    .store-btn-active-25 {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 22px -6px rgba(52, 211, 153, 0.6);
+      color: #d1fae5;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05070b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.45);
+    }
+
+    /* Range Input */
+    input[type='range'] {
+      accent-color: #22d3ee;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+  <!-- Ambient Background Layers -->
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#05070B]/75 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-emerald-400 p-[1px] shadow-lg shadow-cyan-500/20 shrink-0">
+          <div class="w-full h-full rounded-[11px] bg-[#070a12] flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 12h4m-2-2v4m7-2h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="truncate">
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            NEXUS <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-violet-300 to-emerald-300">DEALS</span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-cyan-200 border border-cyan-400/20">2030</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Live-Rabatte für Steam, GOG & Epic Games</p>
+        </div>
+      </div>
+
+      <!-- Right Actions: Currency Toggle, Watchlist Tab, Refresh -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Currency Switch -->
+        <button
+          id="currencyToggle"
+          type="button"
+          title="Währung umschalten (ca. EUR / USD)"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 transition flex items-center gap-1.5"
+        >
+          <span id="currencyLabel" class="text-cyan-300">EUR</span>
+          <span class="text-slate-500">/</span>
+          <span id="currencyAltLabel" class="text-slate-400">USD</span>
+        </button>
+
+        <!-- Watchlist Toggle -->
+        <button
+          id="watchlistTabBtn"
+          type="button"
+          class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 text-slate-100 transition flex items-center gap-2"
+        >
+          <svg id="watchlistHeaderIcon" class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span class="hidden sm:inline">Merkliste</span>
+          <span id="watchlistCount" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 min-w-[20px] text-center">0</span>
+        </button>
+
+        <!-- Refresh Button -->
+        <button
+          id="refreshBtn"
+          type="button"
+          title="Deals neu laden"
+          class="p-2 sm:p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-cyan-300 transition"
+        >
+          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Hero / Status Strip -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live-Feed verbunden
+          </span>
+          <span id="currencyNote" class="text-[11px] text-slate-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+            Preise in ca. EUR (Kurs: 1 USD ≈ 0,92 €)
+          </span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          Die stärksten PC-Spiele-Deals im Blick
+        </h2>
+      </div>
+
+      <!-- Quick KPI Pills -->
+      <div class="flex items-center gap-3">
+        <div class="glass-panel rounded-2xl px-4 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Angezeigt</div>
+          <div id="statDealsCount" class="font-display text-lg font-bold text-white">–</div>
+        </div>
+        <div class="glass-panel rounded-2xl px-4 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Max. Rabatt</div>
+          <div id="statMaxDiscount" class="font-display text-lg font-bold text-emerald-300">–</div>
+        </div>
+        <div class="glass-panel rounded-2xl px-4 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Ab</div>
+          <div id="statMinPrice" class="font-display text-lg font-bold text-cyan-300">–</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Control / Filter Panel -->
+    <section class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+      <!-- Top Row: Store Toggles & Search -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Store Filters -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Store-Auswahl">
+          <button type="button" data-store="all" class="store-btn store-btn-active-all px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 bg-white/5 text-slate-300 transition flex items-center gap-2">
+            Alle Stores
+          </button>
+          <button type="button" data-store="1" class="store-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+            Steam
+          </button>
+          <button type="button" data-store="7" class="store-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>
+            GOG
+          </button>
+          <button type="button" data-store="25" class="store-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            Epic Games
+          </button>
+        </div>
+
+        <!-- Instant Search -->
+        <div class="relative w-full lg:w-80">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Spiel suchen (z. B. Cyberpunk, Witcher)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 text-sm text-white placeholder-slate-500 transition"
+          />
+        </div>
+      </div>
+
+      <!-- Bottom Row: Price Limit, Discount, Sort -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-white/5">
+        <!-- Price Limit -->
+        <label class="block">
+          <span class="text-[11px] font-medium text-slate-400 mb-1.5 block">Preis-Limit</span>
+          <select id="priceFilter" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-sm text-slate-100">
+            <option value="all">Alle Preise</option>
+            <option value="0">Kostenlos (100% Rabatt)</option>
+            <option value="5">Unter 5 €</option>
+            <option value="10">Unter 10 €</option>
+            <option value="20">Unter 20 €</option>
+            <option value="35">Unter 35 €</option>
+          </select>
+        </label>
+
+        <!-- Min Discount -->
+        <label class="block">
+          <span class="text-[11px] font-medium text-slate-400 mb-1.5 block">Mindest-Rabatt</span>
+          <select id="discountFilter" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-sm text-slate-100">
+            <option value="0">Alle Rabatte</option>
+            <option value="50">Ab 50% Rabatt</option>
+            <option value="75">Ab 75% Rabatt</option>
+            <option value="90">Ab 90% Rabatt</option>
+          </select>
+        </label>
+
+        <!-- Sort -->
+        <label class="block">
+          <span class="text-[11px] font-medium text-slate-400 mb-1.5 block">Sortierung</span>
+          <select id="sortSelect" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-sm text-slate-100">
+            <option value="Deal Rating">Deal-Rating (Beste zuerst)</option>
+            <option value="Savings">Höchster Rabatt</option>
+            <option value="Price">Niedrigster Preis</option>
+            <option value="Metacritic">Metacritic-Score</option>
+          </select>
+        </label>
+
+        <!-- Reset Filters -->
+        <div class="flex items-end">
+          <button
+            id="resetFiltersBtn"
+            type="button"
+            class="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-medium text-slate-300 hover:text-white transition"
+          >
+            Filter zurücksetzen
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active View Indicator (when viewing Watchlist) -->
+    <div id="watchlistBanner" class="hidden glass-panel rounded-2xl px-4 py-3 border-rose-500/30 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-sm text-rose-100">
+        <svg class="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span>Du siehst aktuell nur deine gespeicherte <strong>Merkliste</strong>.</span>
+      </div>
+      <button id="exitWatchlistBtn" type="button" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4 shrink-0">
+        Alle Deals anzeigen
+      </button>
+    </div>
+
+    <!-- Deals Grid -->
+    <section id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden glass-panel rounded-3xl p-10 text-center max-w-lg mx-auto">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
+        <svg class="w-7 h-7 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <h3 id="emptyTitle" class="font-display text-xl font-bold text-white mb-2">Keine Deals gefunden</h3>
+      <p id="emptyText" class="text-sm text-slate-400 mb-5">
+        Passe deine Filter oder den Suchbegriff an, um wieder Angebote von Steam, GOG und Epic zu sehen.
+      </p>
+      <button id="emptyResetBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 text-white font-semibold text-sm hover:opacity-90 transition">
+        Alle Angebote anzeigen
+      </button>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-white/10 bg-[#05070B]/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <p>
+        Daten bereitgestellt über die <a href="https://apidocs.cheapshark.com/" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline">CheapShark API</a>.
+        Alle Preise ohne Gewähr (EUR-Werte sind ca. Umrechnungen).
+      </p>
+      <p class="text-slate-500">NEXUS DEALS 2030 • Steam • GOG • Epic Games Store</p>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="modalBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-md"></div>
+    <div class="relative glass-panel rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-white/15 shadow-2xl">
+      <!-- Close Button -->
+      <button
+        id="closeModalBtn"
+        type="button"
+        aria-label="Modal schließen"
+        class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-slate-200 flex items-center justify-center transition"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Modal Content injected via JS -->
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // KONFIGURATION & KONSTANTEN
+      // ============================================================
+      const API_BASE = 'https://www.cheapshark.com/api/1.0';
+      const USD_TO_EUR = 0.92;
+      const STORAGE_KEY_WATCHLIST = 'nexus_deals_2030_watchlist';
+      const STORAGE_KEY_CURRENCY = 'nexus_deals_2030_currency';
+
+      const STORE_META = {
+        '1': {
+          name: 'Steam',
+          short: 'STEAM',
+          badgeClass: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
+          dotClass: 'bg-sky-400',
+          glowClass: 'hover:border-sky-400/50',
+        },
+        '7': {
+          name: 'GOG',
+          short: 'GOG',
+          badgeClass: 'bg-purple-500/20 text-purple-200 border-purple-400/40',
+          dotClass: 'bg-purple-400',
+          glowClass: 'hover:border-purple-400/50',
+        },
+        '25': {
+          name: 'Epic Games',
+          short: 'EPIC',
+          badgeClass: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
+          dotClass: 'bg-emerald-400',
+          glowClass: 'hover:border-emerald-400/50',
+        },
+      };
+
+      // Fallback Demo-Daten (falls API blockiert / Rate-Limit / Offline)
+      const FALLBACK_DEALS = [
+        {
+          dealID: 'demo-cyberpunk',
+          gameID: 'demo-1',
+          title: 'Cyberpunk 2077: Ultimate Edition',
+          storeID: '7',
+          salePrice: '29.99',
+          normalPrice: '59.99',
+          savings: '50.01',
+          metacriticScore: '86',
+          steamRatingPercent: '83',
+          dealRating: '9.4',
+          thumb: 'https://placehold.co/460x215/0f172a/22d3ee?text=Cyberpunk+2077',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-witcher3',
+          gameID: 'demo-2',
+          title: 'The Witcher 3: Wild Hunt – Complete Edition',
+          storeID: '1',
+          salePrice: '9.99',
+          normalPrice: '49.99',
+          savings: '80.02',
+          metacriticScore: '93',
+          steamRatingPercent: '96',
+          dealRating: '9.8',
+          thumb: 'https://placehold.co/460x215/111827/a855f7?text=The+Witcher+3',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-control',
+          gameID: 'demo-3',
+          title: 'Control Ultimate Edition',
+          storeID: '25',
+          salePrice: '7.99',
+          normalPrice: '39.99',
+          savings: '80.02',
+          metacriticScore: '85',
+          steamRatingPercent: '89',
+          dealRating: '9.2',
+          thumb: 'https://placehold.co/460x215/0b1220/34d399?text=Control+Ultimate',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-hades',
+          gameID: 'demo-4',
+          title: 'Hades',
+          storeID: '1',
+          salePrice: '8.49',
+          normalPrice: '24.99',
+          savings: '66.03',
+          metacriticScore: '93',
+          steamRatingPercent: '98',
+          dealRating: '9.7',
+          thumb: 'https://placehold.co/460x215/1e1b4b/38bdf8?text=Hades',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-disco',
+          gameID: 'demo-5',
+          title: 'Disco Elysium – The Final Cut',
+          storeID: '7',
+          salePrice: '3.99',
+          normalPrice: '39.99',
+          savings: '90.02',
+          metacriticScore: '97',
+          steamRatingPercent: '92',
+          dealRating: '9.9',
+          thumb: 'https://placehold.co/460x215/17153b/c084fc?text=Disco+Elysium',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-alanwake',
+          gameID: 'demo-6',
+          title: 'Alan Wake Remastered',
+          storeID: '25',
+          salePrice: '5.99',
+          normalPrice: '29.99',
+          savings: '80.03',
+          metacriticScore: '80',
+          steamRatingPercent: '85',
+          dealRating: '8.9',
+          thumb: 'https://placehold.co/460x215/06202a/10b981?text=Alan+Wake',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-hollowknight',
+          gameID: 'demo-7',
+          title: 'Hollow Knight',
+          storeID: '1',
+          salePrice: '7.49',
+          normalPrice: '14.99',
+          savings: '50.03',
+          metacriticScore: '87',
+          steamRatingPercent: '97',
+          dealRating: '9.1',
+          thumb: 'https://placehold.co/460x215/0f172a/7dd3fc?text=Hollow+Knight',
+          isDemo: true,
+        },
+        {
+          dealID: 'demo-ghostrunner',
+          gameID: 'demo-8',
+          title: 'Ghostrunner',
+          storeID: '25',
+          salePrice: '0.00',
+          normalPrice: '29.99',
+          savings: '100.00',
+          metacriticScore: '81',
+          steamRatingPercent: '91',
+          dealRating: '10.0',
+          thumb: 'https://placehold.co/460x215/052e2b/6ee7b7?text=Ghostrunner',
+          isDemo: true,
+        },
+      ];
+
+      // ============================================================
+      // APP STATE
+      // ============================================================
+      const state = {
+        deals: [],
+        activeStore: 'all', // 'all' | '1' | '7' | '25'
+        search: '',
+        priceLimit: 'all',
+        minDiscount: 0,
+        sortBy: 'Deal Rating',
+        showWatchlistOnly: false,
+        currency: loadCurrency(),
+        watchlist: loadWatchlist(),
+        isDemoMode: false,
+        isLoading: false,
+      };
+
+      // ============================================================
+      // DOM REFERENZEN
+      // ============================================================
+      const el = {
+        dealsGrid: document.getElementById('dealsGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyText: document.getElementById('emptyText'),
+        emptyResetBtn: document.getElementById('emptyResetBtn'),
+        searchInput: document.getElementById('searchInput'),
+        priceFilter: document.getElementById('priceFilter'),
+        discountFilter: document.getElementById('discountFilter'),
+        sortSelect: document.getElementById('sortSelect'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        refreshIcon: document.getElementById('refreshIcon'),
+        storeBtns: document.querySelectorAll('.store-btn'),
+        currencyToggle: document.getElementById('currencyToggle'),
+        currencyLabel: document.getElementById('currencyLabel'),
+        currencyAltLabel: document.getElementById('currencyAltLabel'),
+        currencyNote: document.getElementById('currencyNote'),
+        watchlistTabBtn: document.getElementById('watchlistTabBtn'),
+        watchlistCount: document.getElementById('watchlistCount'),
+        watchlistBanner: document.getElementById('watchlistBanner'),
+        exitWatchlistBtn: document.getElementById('exitWatchlistBtn'),
+        apiStatusBadge: document.getElementById('apiStatusBadge'),
+        statDealsCount: document.getElementById('statDealsCount'),
+        statMaxDiscount: document.getElementById('statMaxDiscount'),
+        statMinPrice: document.getElementById('statMinPrice'),
+        detailModal: document.getElementById('detailModal'),
+        modalBackdrop: document.getElementById('modalBackdrop'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        modalContent: document.getElementById('modalContent'),
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      // ============================================================
+      // STORAGE HELFER
+      // ============================================================
+      function loadWatchlist() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_WATCHLIST);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveWatchlist() {
+        try {
+          localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(state.watchlist));
+        } catch {
+          // Storage voll oder blockiert – still ignorieren
+        }
+        updateWatchlistUI();
+      }
+
+      function loadCurrency() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_CURRENCY);
+          return saved === 'USD' ? 'USD' : 'EUR';
+        } catch {
+          return 'EUR';
+        }
+      }
+
+      function saveCurrency() {
+        try {
+          localStorage.setItem(STORAGE_KEY_CURRENCY, state.currency);
+        } catch {
+          // ignorieren
+        }
+      }
+
+      // ============================================================
+      // PREIS- & FORMATIERUNGS-HELFER
+      // ============================================================
+      function convertPrice(usdValue) {
+        const num = Number.parseFloat(usdValue);
+        if (!Number.isFinite(num)) return 0;
+        return state.currency === 'EUR' ? num * USD_TO_EUR : num;
+      }
+
+      function formatPrice(usdValue, { freeLabel = true } = {}) {
+        const num = Number.parseFloat(usdValue);
+        if (!Number.isFinite(num) || num <= 0) {
+          return freeLabel ? 'KOSTENLOS' : (state.currency === 'EUR' ? '0,00 €' : '$0.00');
+        }
+        const converted = convertPrice(num);
+        return new Intl.NumberFormat('de-DE', {
+          style: 'currency',
+          currency: state.currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(converted);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function getRedirectUrl(deal) {
+        if (deal.isDemo) {
+          return 'https://www.cheapshark.com/deals';
+        }
+        return `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(deal.dealID)}`;
+      }
+
+      function isSaved(dealID) {
+        return state.watchlist.some((item) => item.dealID === dealID);
+      }
+
+      // ============================================================
+      // API FETCH (MIT FEHLERBEHANDLUNG & FALLBACK)
+      // ============================================================
+      let searchDebounceTimer = null;
+
+      async function fetchDeals() {
+        state.isLoading = true;
+        renderSkeletons();
+        el.refreshIcon.classList.add('animate-spin');
+
+        try {
+          const storeIDs = state.activeStore === 'all' ? '1,7,25' : state.activeStore;
+          const params = new URLSearchParams({
+            storeID: storeIDs,
+            pageSize: '60',
+            onSale: '1',
+            sortBy: state.sortBy,
+          });
+
+          const trimmedSearch = state.search.trim();
+          if (trimmedSearch.length >= 2) {
+            params.set('title', trimmedSearch);
+          }
+
+          if (state.priceLimit !== 'all') {
+            if (state.priceLimit === '0') {
+              params.set('upperPrice', '0');
+            } else {
+              // Preis-Limit von EUR grob zurück in USD für API
+              const eurLimit = Number(state.priceLimit);
+              const usdUpper = state.currency === 'EUR' ? Math.ceil(eurLimit / USD_TO_EUR) : eurLimit;
+              params.set('upperPrice', String(usdUpper));
+            }
+          }
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+          const res = await fetch(`${API_BASE}/deals?${params.toString()}`, {
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          if (!Array.isArray(data)) {
+            throw new Error('Ungültige API-Antwort');
+          }
+
+          // Sicherstellen, dass nur Steam (1), GOG (7), Epic (25) angezeigt werden
+          state.deals = data.filter((d) => STORE_META[d.storeID]);
+          state.isDemoMode = false;
+          setStatusBadge('live');
+        } catch (err) {
+          console.warn('CheapShark API nicht erreichbar, nutze Demo-Daten:', err);
+          state.deals = [...FALLBACK_DEALS];
+          state.isDemoMode = true;
+          setStatusBadge('demo');
+          showToast('API kurzzeitig nicht erreichbar – Demo-Deals geladen.', 'warn');
+        } finally {
+          state.isLoading = false;
+          el.refreshIcon.classList.remove('animate-spin');
+          render();
+        }
+      }
+
+      function setStatusBadge(mode) {
+        if (mode === 'live') {
+          el.apiStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25';
+          el.apiStatusBadge.innerHTML =
+            '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live-Feed verbunden';
+        } else {
+          el.apiStatusBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30';
+          el.apiStatusBadge.innerHTML =
+            '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Demo-Modus (Fallback aktiv)';
+        }
+      }
+
+      // ============================================================
+      // FILTERUNG & SORTIERUNG (LOKAL)
+      // ============================================================
+      function getFilteredDeals() {
+        let list = state.showWatchlistOnly ? [...state.watchlist] : [...state.deals];
+
+        // Store-Filter
+        if (state.activeStore !== 'all') {
+          list = list.filter((d) => String(d.storeID) === state.activeStore);
+        }
+
+        // Suche
+        const q = state.search.trim().toLowerCase();
+        if (q) {
+          list = list.filter((d) => String(d.title || '').toLowerCase().includes(q));
+        }
+
+        // Preis-Limit (genau auf aktive Währung)
+        if (state.priceLimit !== 'all') {
+          const limit = Number(state.priceLimit);
+          if (limit === 0) {
+            list = list.filter((d) => Number.parseFloat(d.salePrice) <= 0);
+          } else {
+            list = list.filter((d) => convertPrice(d.salePrice) <= limit);
+          }
+        }
+
+        // Mindest-Rabatt
+        if (state.minDiscount > 0) {
+          list = list.filter((d) => Number.parseFloat(d.savings || 0) >= state.minDiscount);
+        }
+
+        // Sortierung
+        list.sort((a, b) => {
+          switch (state.sortBy) {
+            case 'Savings':
+              return Number.parseFloat(b.savings || 0) - Number.parseFloat(a.savings || 0);
+            case 'Price':
+              return Number.parseFloat(a.salePrice || 0) - Number.parseFloat(b.salePrice || 0);
+            case 'Metacritic':
+              return Number.parseInt(b.metacriticScore || 0, 10) - Number.parseInt(a.metacriticScore || 0, 10);
+            case 'Deal Rating':
+            default:
+              return Number.parseFloat(b.dealRating || 0) - Number.parseFloat(a.dealRating || 0);
+          }
+        });
+
+        return list;
+      }
+
+      // ============================================================
+      // RENDERING
+      // ============================================================
+      function renderSkeletons(count = 8) {
+        el.emptyState.classList.add('hidden');
+        el.dealsGrid.classList.remove('hidden');
+        el.dealsGrid.innerHTML = Array.from({ length: count })
+          .map(
+            () => `
+            <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+              <div class="h-40 w-full skeleton"></div>
+              <div class="p-4 space-y-3 flex-1">
+                <div class="h-4 w-1/3 rounded skeleton"></div>
+                <div class="h-5 w-4/5 rounded skeleton"></div>
+                <div class="h-4 w-2/3 rounded skeleton"></div>
+                <div class="pt-4 mt-auto flex items-center justify-between">
+                  <div class="h-7 w-20 rounded skeleton"></div>
+                  <div class="h-9 w-24 rounded-xl skeleton"></div>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function render() {
+        const filtered = getFilteredDeals();
+
+        // Watchlist-Banner
+        if (state.showWatchlistOnly) {
+          el.watchlistBanner.classList.remove('hidden');
+          el.watchlistTabBtn.classList.add('border-rose-400/60', 'bg-rose-500/15');
+        } else {
+          el.watchlistBanner.classList.add('hidden');
+          el.watchlistTabBtn.classList.remove('border-rose-400/60', 'bg-rose-500/15');
+        }
+
+        // KPIs
+        el.statDealsCount.textContent = String(filtered.length);
+        if (filtered.length > 0) {
+          const maxSav = Math.max(...filtered.map((d) => Math.round(Number.parseFloat(d.savings || 0))));
+          const minSale = Math.min(...filtered.map((d) => Number.parseFloat(d.salePrice || 0)));
+          el.statMaxDiscount.textContent = `-${maxSav}%`;
+          el.statMinPrice.textContent = minSale <= 0 ? '0 €' : formatPrice(minSale, { freeLabel: false });
+        } else {
+          el.statMaxDiscount.textContent = '–';
+          el.statMinPrice.textContent = '–';
+        }
+
+        // Empty State
+        if (filtered.length === 0) {
+          el.dealsGrid.classList.add('hidden');
+          el.emptyState.classList.remove('hidden');
+          if (state.showWatchlistOnly && state.watchlist.length === 0) {
+            el.emptyTitle.textContent = 'Deine Merkliste ist noch leer';
+            el.emptyText.textContent =
+              'Klicke auf das Herz-Symbol bei einem Spiel, um es hier für später zu speichern.';
+          } else {
+            el.emptyTitle.textContent = 'Keine Deals gefunden';
+            el.emptyText.textContent =
+              'Passe deine Filter oder den Suchbegriff an, um wieder Angebote von Steam, GOG und Epic zu sehen.';
+          }
+          return;
+        }
+
+        el.emptyState.classList.add('hidden');
+        el.dealsGrid.classList.remove('hidden');
+
+        el.dealsGrid.innerHTML = filtered.map((deal) => createDealCardHTML(deal)).join('');
+      }
+
+      function createDealCardHTML(deal) {
+        const store = STORE_META[deal.storeID] || STORE_META['1'];
+        const savings = Math.round(Number.parseFloat(deal.savings || 0));
+        const saleNum = Number.parseFloat(deal.salePrice || 0);
+        const normalNum = Number.parseFloat(deal.normalPrice || 0);
+        const metaScore = Number.parseInt(deal.metacriticScore || 0, 10);
+        const steamPct = Number.parseInt(deal.steamRatingPercent || 0, 10);
+        const saved = isSaved(deal.dealID);
+
+        const discountBadgeClass =
+          savings >= 90
+            ? 'from-emerald-400 to-cyan-400 text-slate-950'
+            : savings >= 75
+            ? 'from-cyan-400 to-violet-400 text-slate-950'
+            : 'from-violet-500 to-fuchsia-500 text-white';
+
+        const fallbackThumb = `https://placehold.co/460x215/0f172a/22d3ee?text=${encodeURIComponent(
+          (deal.title || 'Game').slice(0, 18)
+        )}`;
+
+        return `
+          <article
+            class="deal-card glass-panel rounded-2xl overflow-hidden flex flex-col group cursor-pointer ${store.glowClass}"
+            data-deal-id="${escapeHtml(deal.dealID)}"
+          >
+            <!-- Cover Image -->
+            <div class="relative h-40 w-full overflow-hidden bg-slate-900">
+              <img
+                src="${escapeHtml(deal.thumb || fallbackThumb)}"
+                alt="${escapeHtml(deal.title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${fallbackThumb}';"
+                class="card-img w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#070a12] via-[#070a12]/20 to-transparent"></div>
+
+              <!-- Top Row Badges -->
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border backdrop-blur-md ${store.badgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${store.dotClass}"></span>
+                  ${store.short}
+                </span>
+
+                <button
+                  type="button"
+                  data-bookmark="${escapeHtml(deal.dealID)}"
+                  title="${saved ? 'Aus Merkliste entfernen' : 'Auf Merkliste setzen'}"
+                  class="w-8 h-8 rounded-full backdrop-blur-md border transition flex items-center justify-center ${
+                    saved
+                      ? 'bg-rose-500/25 border-rose-400/60 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.45)]'
+                      : 'bg-black/50 border-white/15 text-slate-300 hover:text-rose-300 hover:border-rose-400/40'
+                  }"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Discount Badge -->
+              ${
+                savings > 0
+                  ? `<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-gradient-to-r ${discountBadgeClass} font-display font-bold text-xs shadow-lg">
+                      -${savings}%
+                    </div>`
+                  : ''
+              }
+
+              <!-- Score Pill -->
+              ${
+                metaScore > 0
+                  ? `<div class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold ${
+                      metaScore >= 85 ? 'text-emerald-300' : metaScore >= 70 ? 'text-amber-300' : 'text-slate-300'
+                    }" title="Metacritic-Score">
+                      MC ${metaScore}
+                    </div>`
+                  : steamPct > 0
+                  ? `<div class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-sky-300" title="Steam-Bewertung">
+                      ${steamPct}% ★
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 flex flex-col flex-1 gap-3">
+              <h3 class="font-display font-semibold text-sm sm:text-[15px] leading-snug text-white line-clamp-2 min-h-[2.6em]">
+                ${escapeHtml(deal.title)}
+              </h3>
+
+              <div class="mt-auto pt-2 flex items-end justify-between gap-3 border-t border-white/5">
+                <div>
+                  ${
+                    normalNum > saleNum
+                      ? `<div class="text-[11px] text-slate-500 line-through">${formatPrice(normalNum, { freeLabel: false })}</div>`
+                      : '<div class="text-[11px] text-slate-500">&nbsp;</div>'
+                  }
+                  <div class="font-display text-lg font-bold ${saleNum <= 0 ? 'text-emerald-300' : 'text-cyan-200'} leading-none">
+                    ${formatPrice(saleNum)}
+                  </div>
+                </div>
+
+                <a
+                  href="${getRedirectUrl(deal)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-external="true"
+                  class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-violet-500 border border-white/15 hover:border-transparent text-xs font-semibold text-white transition flex items-center gap-1.5 shrink-0"
+                >
+                  Zum Deal
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 17 17 7M7 7h10v10"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // ============================================================
+      // WATCHLIST LOGIK
+      // ============================================================
+      function toggleWatchlist(dealID) {
+        const existingIdx = state.watchlist.findIndex((i) => i.dealID === dealID);
+        if (existingIdx >= 0) {
+          const removed = state.watchlist[existingIdx];
+          state.watchlist.splice(existingIdx, 1);
+          showToast(`„${removed.title}“ entfernt`, 'info');
+        } else {
+          const deal = state.deals.find((d) => d.dealID === dealID);
+          if (!deal) return;
+          state.watchlist.unshift(deal);
+          showToast(`„${deal.title}“ gemerkt`, 'success');
+        }
+        saveWatchlist();
+        render();
+      }
+
+      function updateWatchlistUI() {
+        el.watchlistCount.textContent = String(state.watchlist.length);
+      }
+
+      // ============================================================
+      // DETAIL MODAL + PREISVERGLEICH
+      // ============================================================
+      async function openDetailModal(deal) {
+        const store = STORE_META[deal.storeID] || STORE_META['1'];
+        const savings = Math.round(Number.parseFloat(deal.savings || 0));
+        const fallbackThumb = `https://placehold.co/800x400/0f172a/22d3ee?text=${encodeURIComponent(deal.title || 'Game')}`;
+
+        el.modalContent.innerHTML = `
+          <div class="relative h-56 sm:h-64 w-full overflow-hidden rounded-t-3xl bg-slate-900">
+            <img
+              src="${escapeHtml(deal.thumb || fallbackThumb)}"
+              alt="${escapeHtml(deal.title)}"
+              onerror="this.onerror=null;this.src='${fallbackThumb}';"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/35 to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border backdrop-blur-md mb-2 ${store.badgeClass}">
+                <span class="w-1.5 h-1.5 rounded-full ${store.dotClass}"></span>
+                ${store.name}
+              </span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">${escapeHtml(deal.title)}</h3>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Current Price Box -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <div>
+                <div class="text-xs text-slate-400 mb-1">Aktueller Bestpreis (${store.name})</div>
+                <div class="flex items-baseline gap-3">
+                  <span class="font-display text-3xl font-bold text-cyan-300">${formatPrice(deal.salePrice)}</span>
+                  ${
+                    Number.parseFloat(deal.normalPrice) > Number.parseFloat(deal.salePrice)
+                      ? `<span class="text-sm text-slate-500 line-through">${formatPrice(deal.normalPrice, { freeLabel: false })}</span>`
+                      : ''
+                  }
+                  ${
+                    savings > 0
+                      ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">-${savings}%</span>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <a
+                href="${getRedirectUrl(deal)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-500 text-white font-semibold text-sm text-center hover:opacity-90 transition shadow-lg shadow-cyan-500/20"
+              >
+                Jetzt zum Deal öffnen ↗
+              </a>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+                <div class="text-[11px] text-slate-400">Deal-Rating</div>
+                <div class="font-display text-lg font-bold text-white">${escapeHtml(deal.dealRating || '–')}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+                <div class="text-[11px] text-slate-400">Metacritic</div>
+                <div class="font-display text-lg font-bold text-emerald-300">${Number(deal.metacriticScore) > 0 ? escapeHtml(deal.metacriticScore) : '–'}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+                <div class="text-[11px] text-slate-400">Historisch günstigster</div>
+                <div id="modalHistoricalPrice" class="font-display text-lg font-bold text-violet-300">Lade...</div>
+              </div>
+            </div>
+
+            <!-- Store Price Comparison -->
+            <div>
+              <h4 class="font-display text-sm font-semibold text-slate-200 mb-3">Preisvergleich (Steam / GOG / Epic)</h4>
+              <div id="modalComparisonList" class="space-y-2">
+                <div class="h-12 rounded-xl skeleton"></div>
+                <div class="h-12 rounded-xl skeleton"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        el.detailModal.classList.remove('hidden');
+        el.detailModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        // Historischen Bestpreis + Vergleichsangebote live nachladen
+        if (deal.isDemo || !deal.gameID) {
+          document.getElementById('modalHistoricalPrice').textContent = formatPrice(deal.salePrice);
+          document.getElementById('modalComparisonList').innerHTML = `
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-400">
+              Im Demo-Modus ist kein Live-Preisvergleich verfügbar.
+            </div>
+          `;
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/games?id=${encodeURIComponent(deal.gameID)}`);
+          if (!res.ok) throw new Error('Fehler');
+          const data = await res.json();
+
+          const histEl = document.getElementById('modalHistoricalPrice');
+          const compEl = document.getElementById('modalComparisonList');
+          if (!histEl || !compEl) return;
+
+          const cheapestEver = data?.cheapestPriceEver?.price;
+          histEl.textContent = cheapestEver ? formatPrice(cheapestEver, { freeLabel: false }) : '–';
+
+          const relevantDeals = (data?.deals || []).filter((d) => STORE_META[d.storeID]);
+          if (relevantDeals.length === 0) {
+            compEl.innerHTML = `<div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-400">Keine weiteren Angebote in Steam, GOG oder Epic gefunden.</div>`;
+            return;
+          }
+
+          compEl.innerHTML = relevantDeals
+            .map((d) => {
+              const s = STORE_META[d.storeID];
+              const pct = Math.round(Number.parseFloat(d.savings || 0));
+              return `
+                <a
+                  href="https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(d.dealID)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full ${s.dotClass}"></span>
+                    <span class="text-sm font-medium text-white">${s.name}</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    ${pct > 0 ? `<span class="text-xs font-bold text-emerald-300">-${pct}%</span>` : ''}
+                    <span class="font-display font-bold text-sm text-cyan-200">${formatPrice(d.price)}</span>
+                  </div>
+                </a>
+              `;
+            })
+            .join('');
+        } catch {
+          const histEl = document.getElementById('modalHistoricalPrice');
+          const compEl = document.getElementById('modalComparisonList');
+          if (histEl) histEl.textContent = '–';
+          if (compEl) {
+            compEl.innerHTML = `<div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-400">Preisvergleich konnte gerade nicht geladen werden.</div>`;
+          }
+        }
+      }
+
+      function closeDetailModal() {
+        el.detailModal.classList.add('hidden');
+        el.detailModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      // ============================================================
+      // TOASTS
+      // ============================================================
+      function showToast(message, type = 'info') {
+        const colors = {
+          success: 'border-emerald-400/40 bg-emerald-950/85 text-emerald-100',
+          warn: 'border-amber-400/40 bg-amber-950/85 text-amber-100',
+          info: 'border-cyan-400/40 bg-slate-900/90 text-slate-100',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border backdrop-blur-xl text-xs font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      }
+
+      // ============================================================
+      // UI-UPDATE HELFER
+      // ============================================================
+      function updateCurrencyUI() {
+        if (state.currency === 'EUR') {
+          el.currencyLabel.textContent = 'EUR';
+          el.currencyLabel.className = 'text-cyan-300';
+          el.currencyAltLabel.textContent = 'USD';
+          el.currencyAltLabel.className = 'text-slate-400';
+          el.currencyNote.textContent = 'Preise in ca. EUR (Kurs: 1 USD ≈ 0,92 €)';
+        } else {
+          el.currencyLabel.textContent = 'USD';
+          el.currencyLabel.className = 'text-emerald-300';
+          el.currencyAltLabel.textContent = 'EUR';
+          el.currencyAltLabel.className = 'text-slate-400';
+          el.currencyNote.textContent = 'Originalpreise in USD (CheapShark API)';
+        }
+      }
+
+      function updateStoreButtonsUI() {
+        el.storeBtns.forEach((btn) => {
+          btn.classList.remove(
+            'store-btn-active-all',
+            'store-btn-active-1',
+            'store-btn-active-7',
+            'store-btn-active-25'
+          );
+          if (btn.dataset.store === state.activeStore) {
+            btn.classList.add(`store-btn-active-${state.activeStore}`);
+          }
+        });
+      }
+
+      function resetAllFilters() {
+        state.activeStore = 'all';
+        state.search = '';
+        state.priceLimit = 'all';
+        state.minDiscount = 0;
+        state.sortBy = 'Deal Rating';
+        state.showWatchlistOnly = false;
+
+        el.searchInput.value = '';
+        el.priceFilter.value = 'all';
+        el.discountFilter.value = '0';
+        el.sortSelect.value = 'Deal Rating';
+
+        updateStoreButtonsUI();
+        fetchDeals();
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      el.storeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeStore = btn.dataset.store;
+          updateStoreButtonsUI();
+          if (state.showWatchlistOnly) {
+            render();
+          } else {
+            fetchDeals();
+          }
+        });
+      });
+
+      el.searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearTimeout(searchDebounceTimer);
+        if (state.showWatchlistOnly) {
+          render();
+        } else {
+          searchDebounceTimer = setTimeout(() => fetchDeals(), 380);
+        }
+      });
+
+      el.priceFilter.addEventListener('change', (e) => {
+        state.priceLimit = e.target.value;
+        render();
+      });
+
+      el.discountFilter.addEventListener('change', (e) => {
+        state.minDiscount = Number(e.target.value);
+        render();
+      });
+
+      el.sortSelect.addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        if (state.showWatchlistOnly) {
+          render();
+        } else {
+          fetchDeals();
+        }
+      });
+
+      el.resetFiltersBtn.addEventListener('click', resetAllFilters);
+      el.emptyResetBtn.addEventListener('click', resetAllFilters);
+      el.refreshBtn.addEventListener('click', () => fetchDeals());
+
+      el.currencyToggle.addEventListener('click', () => {
+        state.currency = state.currency === 'EUR' ? 'USD' : 'EUR';
+        saveCurrency();
+        updateCurrencyUI();
+        render();
+        showToast(`Währung umgestellt auf ${state.currency}`, 'info');
+      });
+
+      el.watchlistTabBtn.addEventListener('click', () => {
+        state.showWatchlistOnly = !state.showWatchlistOnly;
+        render();
+      });
+
+      el.exitWatchlistBtn.addEventListener('click', () => {
+        state.showWatchlistOnly = false;
+        render();
+      });
+
+      // Delegation für Cards (Merkliste & Detail-Modal)
+      el.dealsGrid.addEventListener('click', (e) => {
+        const bookmarkBtn = e.target.closest('[data-bookmark]');
+        if (bookmarkBtn) {
+          e.stopPropagation();
+          toggleWatchlist(bookmarkBtn.dataset.bookmark);
+          return;
+        }
+
+        if (e.target.closest('[data-external]')) {
+          return;
+        }
+
+        const card = e.target.closest('[data-deal-id]');
+        if (!card) return;
+        const id = card.dataset.dealId;
+        const deal =
+          state.deals.find((d) => d.dealID === id) ||
+          state.watchlist.find((d) => d.dealID === id);
+        if (deal) {
+          openDetailModal(deal);
+        }
+      });
+
+      el.closeModalBtn.addEventListener('click', closeDetailModal);
+      el.modalBackdrop.addEventListener('click', closeDetailModal);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.detailModal.classList.contains('hidden')) {
+          closeDetailModal();
+        }
+      });
+
+      // ============================================================
+      // INITIALISIERUNG
+      // ============================================================
+      updateCurrencyUI();
+      updateWatchlistUI();
+      updateStoreButtonsUI();
+      fetchDeals();
+    })();
+  </script>
+</body>
+</html>

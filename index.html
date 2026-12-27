@@ -706,14 +706,73 @@
       }
 
       function getRedirectUrl(deal) {
-        if (deal.isDemo) {
-          return 'https://www.cheapshark.com/deals';
+        return getDirectStoreUrl(deal.storeID, deal.title, deal.steamAppID);
+      }
+
+      function getDirectStoreUrl(storeID, title, steamAppID) {
+        const encoded = encodeURIComponent(title || '');
+        if (String(storeID) === '1') {
+          if (steamAppID) {
+            return `https://store.steampowered.com/app/${encodeURIComponent(steamAppID)}/`;
+          }
+          return `https://store.steampowered.com/search/?term=${encoded}`;
         }
-        return `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(deal.dealID)}`;
+        if (String(storeID) === '7') {
+          return `https://www.gog.com/en/games?query=${encoded}`;
+        }
+        if (String(storeID) === '25') {
+          return `https://store.epicgames.com/de/browse?q=${encoded}&sortBy=relevancy&sortDir=DESC&count=40`;
+        }
+        return `https://www.cheapshark.com/deals`;
+      }
+
+      function getYouTubeEmbedUrl(title, mode = 'trailer') {
+        const queries = {
+          trailer: `${title} official trailer`,
+          gameplay: `${title} gameplay 4k`,
+          review: `${title} review test deutsch`,
+        };
+        const q = encodeURIComponent(queries[mode] || queries.trailer);
+        return `https://www.youtube-nocookie.com/embed?listType=search&list=${q}`;
+      }
+
+      function getYouTubeSearchUrl(title, mode = 'trailer') {
+        const queries = {
+          trailer: `${title} official trailer`,
+          gameplay: `${title} gameplay 4k`,
+          review: `${title} review test deutsch`,
+        };
+        const q = encodeURIComponent(queries[mode] || queries.trailer);
+        return `https://www.youtube.com/results?search_query=${q}`;
       }
 
       function isSaved(dealID) {
         return state.watchlist.some((item) => item.dealID === dealID);
+      }
+
+      function toggleWatchlist(dealID) {
+        const existingIndex = state.watchlist.findIndex((item) => item.dealID === dealID);
+        if (existingIndex >= 0) {
+          const removed = state.watchlist[existingIndex];
+          state.watchlist.splice(existingIndex, 1);
+          saveWatchlist();
+          showToast(`"${removed.title}" von der Merkliste entfernt.`, 'info');
+        } else {
+          const deal = state.deals.find((d) => d.dealID === dealID);
+          if (!deal) return;
+          state.watchlist.unshift(deal);
+          saveWatchlist();
+          showToast(`"${deal.title}" zur Merkliste hinzugefügt!`, 'success');
+        }
+        render();
+      }
+
+      function updateWatchlistUI() {
+        el.watchlistCount.textContent = String(state.watchlist.length);
+        const icon = document.getElementById('watchlistHeaderIcon');
+        if (icon) {
+          icon.setAttribute('fill', state.watchlist.length > 0 ? 'currentColor' : 'none');
+        }
       }
 
       // ============================================================
@@ -1030,7 +1089,7 @@
                   data-external="true"
                   class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-violet-500 border border-white/15 hover:border-transparent text-xs font-semibold text-white transition flex items-center gap-1.5 shrink-0"
                 >
-                  Zum Deal
+                  ${escapeHtml(store.short)}
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M7 17 17 7M7 7h10v10"/>
                   </svg>
@@ -1042,55 +1101,72 @@
       }
 
       // ============================================================
-      // WATCHLIST LOGIK
-      // ============================================================
-      function toggleWatchlist(dealID) {
-        const existingIdx = state.watchlist.findIndex((i) => i.dealID === dealID);
-        if (existingIdx >= 0) {
-          const removed = state.watchlist[existingIdx];
-          state.watchlist.splice(existingIdx, 1);
-          showToast(`„${removed.title}“ entfernt`, 'info');
-        } else {
-          const deal = state.deals.find((d) => d.dealID === dealID);
-          if (!deal) return;
-          state.watchlist.unshift(deal);
-          showToast(`„${deal.title}“ gemerkt`, 'success');
-        }
-        saveWatchlist();
-        render();
-      }
-
-      function updateWatchlistUI() {
-        el.watchlistCount.textContent = String(state.watchlist.length);
-      }
-
-      // ============================================================
-      // DETAIL MODAL + PREISVERGLEICH
+      // DETAIL MODAL + YOUTUBE EMBED + DIREKTE STORE-LINKS
       // ============================================================
       async function openDetailModal(deal) {
         const store = STORE_META[deal.storeID] || STORE_META['1'];
         const savings = Math.round(Number.parseFloat(deal.savings || 0));
         const fallbackThumb = `https://placehold.co/800x400/0f172a/22d3ee?text=${encodeURIComponent(deal.title || 'Game')}`;
+        const initialYtEmbed = getYouTubeEmbedUrl(deal.title, 'trailer');
+        const initialYtLink = getYouTubeSearchUrl(deal.title, 'trailer');
 
         el.modalContent.innerHTML = `
-          <div class="relative h-56 sm:h-64 w-full overflow-hidden rounded-t-3xl bg-slate-900">
-            <img
-              src="${escapeHtml(deal.thumb || fallbackThumb)}"
-              alt="${escapeHtml(deal.title)}"
-              onerror="this.onerror=null;this.src='${fallbackThumb}';"
-              class="w-full h-full object-cover"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/35 to-transparent"></div>
-            <div class="absolute bottom-5 left-5 right-5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border backdrop-blur-md mb-2 ${store.badgeClass}">
-                <span class="w-1.5 h-1.5 rounded-full ${store.dotClass}"></span>
-                ${store.name}
-              </span>
-              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">${escapeHtml(deal.title)}</h3>
+          <!-- Header mit YouTube-Player -->
+          <div class="relative w-full overflow-hidden rounded-t-3xl bg-black">
+            <div class="aspect-video w-full bg-slate-950">
+              <iframe
+                id="modalYoutubeFrame"
+                src="${initialYtEmbed}"
+                title="YouTube Video zu ${escapeHtml(deal.title)}"
+                class="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+            <!-- Quick-Switch Tabs für YouTube -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-[#090d16] border-b border-white/10">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-yt-mode="trailer" class="yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition">
+                  Trailer
+                </button>
+                <button type="button" data-yt-mode="gameplay" class="yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition">
+                  Gameplay
+                </button>
+                <button type="button" data-yt-mode="review" class="yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition">
+                  Test / Review
+                </button>
+              </div>
+              <a
+                id="modalYoutubeExternal"
+                href="${initialYtLink}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 transition"
+              >
+                Auf YouTube öffnen ↗
+              </a>
             </div>
           </div>
 
           <div class="p-5 sm:p-6 space-y-5">
+            <!-- Titel & Store Badge -->
+            <div class="flex items-start gap-4">
+              <img
+                src="${escapeHtml(deal.thumb || fallbackThumb)}"
+                alt="${escapeHtml(deal.title)}"
+                onerror="this.onerror=null;this.src='${fallbackThumb}';"
+                class="w-20 h-14 sm:w-24 sm:h-16 object-cover rounded-xl border border-white/10 shrink-0"
+              />
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border mb-1.5 ${store.badgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${store.dotClass}"></span>
+                  ${store.name}
+                </span>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">${escapeHtml(deal.title)}</h3>
+              </div>
+            </div>
+
             <!-- Current Price Box -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
               <div>
@@ -1114,9 +1190,9 @@
                 href="${getRedirectUrl(deal)}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-500 text-white font-semibold text-sm text-center hover:opacity-90 transition shadow-lg shadow-cyan-500/20"
+                class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-500 text-white font-semibold text-sm text-center hover:opacity-90 transition shadow-lg shadow-cyan-500/20 shrink-0"
               >
-                Jetzt zum Deal öffnen ↗
+                Direkt zu ${escapeHtml(store.name)} ↗
               </a>
             </div>
 
@@ -1138,7 +1214,7 @@
 
             <!-- Store Price Comparison -->
             <div>
-              <h4 class="font-display text-sm font-semibold text-slate-200 mb-3">Preisvergleich (Steam / GOG / Epic)</h4>
+              <h4 class="font-display text-sm font-semibold text-slate-200 mb-3">Direkt-Links & Preisvergleich (Steam / GOG / Epic)</h4>
               <div id="modalComparisonList" class="space-y-2">
                 <div class="h-12 rounded-xl skeleton"></div>
                 <div class="h-12 rounded-xl skeleton"></div>
@@ -1147,6 +1223,22 @@
           </div>
         `;
 
+        // YouTube Tab-Wechsel verbinden
+        const ytButtons = el.modalContent.querySelectorAll('.yt-mode-btn');
+        const ytFrame = document.getElementById('modalYoutubeFrame');
+        const ytExternal = document.getElementById('modalYoutubeExternal');
+        ytButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.ytMode;
+            if (ytFrame) ytFrame.src = getYouTubeEmbedUrl(deal.title, mode);
+            if (ytExternal) ytExternal.href = getYouTubeSearchUrl(deal.title, mode);
+            ytButtons.forEach((b) => {
+              b.className = 'yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition';
+            });
+            btn.className = 'yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition';
+          });
+        });
+
         el.detailModal.classList.remove('hidden');
         el.detailModal.classList.add('flex');
         document.body.style.overflow = 'hidden';
@@ -1154,11 +1246,25 @@
         // Historischen Bestpreis + Vergleichsangebote live nachladen
         if (deal.isDemo || !deal.gameID) {
           document.getElementById('modalHistoricalPrice').textContent = formatPrice(deal.salePrice);
-          document.getElementById('modalComparisonList').innerHTML = `
-            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-400">
-              Im Demo-Modus ist kein Live-Preisvergleich verfügbar.
-            </div>
-          `;
+          document.getElementById('modalComparisonList').innerHTML = ['1', '7', '25']
+            .map((sid) => {
+              const s = STORE_META[sid];
+              return `
+                <a
+                  href="${getDirectStoreUrl(sid, deal.title, deal.steamAppID)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full ${s.dotClass}"></span>
+                    <span class="text-sm font-medium text-white">${s.name} öffnen</span>
+                  </div>
+                  <span class="text-xs font-semibold text-cyan-300">Zum Store ↗</span>
+                </a>
+              `;
+            })
+            .join('');
           return;
         }
 
@@ -1174,6 +1280,7 @@
           const cheapestEver = data?.cheapestPriceEver?.price;
           histEl.textContent = cheapestEver ? formatPrice(cheapestEver, { freeLabel: false }) : '–';
 
+          const steamAppID = data?.info?.steamAppID || deal.steamAppID;
           const relevantDeals = (data?.deals || []).filter((d) => STORE_META[d.storeID]);
           if (relevantDeals.length === 0) {
             compEl.innerHTML = `<div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-400">Keine weiteren Angebote in Steam, GOG oder Epic gefunden.</div>`;
@@ -1184,9 +1291,10 @@
             .map((d) => {
               const s = STORE_META[d.storeID];
               const pct = Math.round(Number.parseFloat(d.savings || 0));
+              const directUrl = getDirectStoreUrl(d.storeID, deal.title, steamAppID);
               return `
                 <a
-                  href="https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(d.dealID)}"
+                  href="${directUrl}"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition"
@@ -1198,6 +1306,7 @@
                   <div class="flex items-center gap-3">
                     ${pct > 0 ? `<span class="text-xs font-bold text-emerald-300">-${pct}%</span>` : ''}
                     <span class="font-display font-bold text-sm text-cyan-200">${formatPrice(d.price)}</span>
+                    <span class="text-xs text-slate-400">↗</span>
                   </div>
                 </a>
               `;
@@ -1214,6 +1323,8 @@
       }
 
       function closeDetailModal() {
+        const ytFrame = document.getElementById('modalYoutubeFrame');
+        if (ytFrame) ytFrame.src = '';
         el.detailModal.classList.add('hidden');
         el.detailModal.classList.remove('flex');
         document.body.style.overflow = '';

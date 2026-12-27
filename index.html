@@ -746,6 +746,11 @@
         return `https://www.youtube.com/results?search_query=${q}`;
       }
 
+      function getTwitchSearchUrl(title) {
+        const q = encodeURIComponent(title || '');
+        return `https://www.twitch.tv/search?term=${q}`;
+      }
+
       function isSaved(dealID) {
         return state.watchlist.some((item) => item.dealID === dealID);
       }
@@ -1107,24 +1112,51 @@
         const store = STORE_META[deal.storeID] || STORE_META['1'];
         const savings = Math.round(Number.parseFloat(deal.savings || 0));
         const fallbackThumb = `https://placehold.co/800x400/0f172a/22d3ee?text=${encodeURIComponent(deal.title || 'Game')}`;
-        const initialYtEmbed = getYouTubeEmbedUrl(deal.title, 'trailer');
         const initialYtLink = getYouTubeSearchUrl(deal.title, 'trailer');
+        const twitchLink = getTwitchSearchUrl(deal.title);
+
+        const ytModeLabels = {
+          trailer: 'Offiziellen Trailer auf YouTube ansehen',
+          gameplay: '4K-Gameplay auf YouTube ansehen',
+          review: 'Test / Review (Deutsch) auf YouTube ansehen',
+        };
 
         el.modalContent.innerHTML = `
-          <!-- Header mit YouTube-Player -->
+          <!-- Header mit futuristischem Media-Banner statt blockiertem YouTube-Embed -->
           <div class="relative w-full overflow-hidden rounded-t-3xl bg-black">
-            <div class="aspect-video w-full bg-slate-950">
-              <iframe
-                id="modalYoutubeFrame"
-                src="${initialYtEmbed}"
-                title="YouTube Video zu ${escapeHtml(deal.title)}"
-                class="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
-            </div>
-            <!-- Quick-Switch Tabs für YouTube -->
+            <a
+              id="modalMediaHeroLink"
+              href="${initialYtLink}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group relative block aspect-video w-full overflow-hidden bg-slate-950"
+            >
+              <!-- Hintergrund-Cover mit Zoom & Blur -->
+              <img
+                src="${escapeHtml(deal.thumb || fallbackThumb)}"
+                alt="${escapeHtml(deal.title)}"
+                onerror="this.onerror=null;this.src='${fallbackThumb}';"
+                class="w-full h-full object-cover opacity-55 scale-105 group-hover:scale-110 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#090d16] via-black/40 to-black/20"></div>
+
+              <!-- Zentrierter 2030 Play-Button -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-600/90 group-hover:bg-rose-500 border border-white/30 shadow-[0_0_40px_rgba(244,63,94,0.6)] flex items-center justify-center transition-all duration-300 group-hover:scale-110 mb-3">
+                  <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
+                <span id="modalMediaLabel" class="font-display font-semibold text-sm sm:text-base text-white drop-shadow-md">
+                  ${ytModeLabels.trailer}
+                </span>
+                <span class="mt-1 text-[11px] text-slate-300/90">
+                  Öffnet direkt in YouTube (kein Embed-Block)
+                </span>
+              </div>
+            </a>
+
+            <!-- Quick-Switch Tabs für YouTube & Twitch -->
             <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-[#090d16] border-b border-white/10">
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-yt-mode="trailer" class="yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 transition">
@@ -1136,6 +1168,14 @@
                 <button type="button" data-yt-mode="review" class="yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition">
                   Test / Review
                 </button>
+                <a
+                  href="${twitchLink}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-200 border border-purple-400/30 hover:bg-purple-500/25 transition"
+                >
+                  Twitch ↗
+                </a>
               </div>
               <a
                 id="modalYoutubeExternal"
@@ -1225,13 +1265,16 @@
 
         // YouTube Tab-Wechsel verbinden
         const ytButtons = el.modalContent.querySelectorAll('.yt-mode-btn');
-        const ytFrame = document.getElementById('modalYoutubeFrame');
+        const ytHeroLink = document.getElementById('modalMediaHeroLink');
+        const ytLabel = document.getElementById('modalMediaLabel');
         const ytExternal = document.getElementById('modalYoutubeExternal');
         ytButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
             const mode = btn.dataset.ytMode;
-            if (ytFrame) ytFrame.src = getYouTubeEmbedUrl(deal.title, mode);
-            if (ytExternal) ytExternal.href = getYouTubeSearchUrl(deal.title, mode);
+            const nextUrl = getYouTubeSearchUrl(deal.title, mode);
+            if (ytHeroLink) ytHeroLink.href = nextUrl;
+            if (ytExternal) ytExternal.href = nextUrl;
+            if (ytLabel) ytLabel.textContent = ytModeLabels[mode] || ytModeLabels.trailer;
             ytButtons.forEach((b) => {
               b.className = 'yt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition';
             });
@@ -1323,8 +1366,6 @@
       }
 
       function closeDetailModal() {
-        const ytFrame = document.getElementById('modalYoutubeFrame');
-        if (ytFrame) ytFrame.src = '';
         el.detailModal.classList.add('hidden');
         el.detailModal.classList.remove('flex');
         document.body.style.overflow = '';
